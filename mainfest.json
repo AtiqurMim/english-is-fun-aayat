@@ -1,0 +1,16 @@
+{
+  "name": "English is Fun Aayat",
+  "short_name": "Aayat English",
+  "description": "Adaptive English Tutor App for Kids",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f7f9fa",
+  "theme_color": "#22c55e",
+  "icons": [
+    {
+      "src": "WhatsApp Image 2026-06-07 at 6.16.22 PM.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    }
+  ]
+}

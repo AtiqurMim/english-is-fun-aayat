@@ -1,0 +1,888 @@
+<!DOCTYPE html><html lang="bn"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>English is Fun Aayat - Adaptive English Tutor</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#22c55e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Nunito:wght=600;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', 'Baloo Da 2', sans-serif; background-color: #f7f9fa; user-select: none; }
+        .duo-btn-primary { box-shadow: 0 4px 0 #189900; transition: all 0.1s ease; }
+        .duo-btn-primary:active { transform: translateY(4px); box-shadow: 0 0 0 #189900; }
+        .duo-btn-secondary { box-shadow: 0 4px 0 #1aa1f5; transition: all 0.1s ease; }
+        .duo-btn-secondary:active { transform: translateY(4px); box-shadow: 0 0 0 #1aa1f5; }
+        .duo-btn-amber { box-shadow: 0 4px 0 #b45309; transition: all 0.1s ease; }
+        .duo-btn-amber:active { transform: translateY(4px); box-shadow: 0 0 0 #b45309; }
+        .duo-card { box-shadow: 0 4px 0 #e5e5e5; }
+        .pulse-slow { animation: pulse 3s infinite ease-in-out; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+        @media print { body * { visibility: hidden; } #screen-certificate, #screen-certificate * { visibility: visible; } #print-certificate-canvas { position: absolute; left: 0; top: 0; width: 100%; border: 10px double #b45309 !important; } .no-print { display: none !important; } }
+    </style>
+</head><body class="text-slate-800 antialiased overflow-x-hidden">
+    <header id="app-header" class="hidden sticky top-0 z-40 bg-white border-b-2 border-slate-200 px-4 py-3">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="app.showDashboard()">
+                <span class="text-xl md:text-2xl font-black text-green-500 tracking-tight flex items-center gap-1">
+                    <i class="fa-solid fa-graduation-cap"></i> English is Fun Aayat
+                </span>
+            </div>
+            <div class="flex items-center gap-3 text-sm font-bold">
+                <div class="flex items-center gap-1 text-orange-500"><i class="fa-solid fa-fire text-lg"></i><span id="stat-streak">1</span></div>
+                <div class="flex items-center gap-1 text-yellow-500"><i class="fa-solid fa-star text-lg"></i><span id="stat-xp">0 XP</span></div>
+                <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-full text-slate-600"><i class="fa-solid fa-user"></i><span id="stat-username" class="max-w-[70px] truncate">Student</span></div>
+            </div>
+        </div>
+    </header>
+    <main class="max-w-4xl mx-auto p-4 min-h-[calc(100vh-70px)] flex flex-col justify-between">
+        <section id="screen-auth" class="flex flex-col items-center justify-center text-center py-8 px-4 max-w-md mx-auto w-full">
+            <div class="w-36 h-36 rounded-full overflow-hidden mb-6 pulse-slow border-4 border-green-400 shadow-md">
+                <img src="WhatsApp Image 2026-06-07 at 6.16.22 PM.jpeg" alt="Atiqur and Aayat" class="w-full h-full object-cover" onerror="this.style.display='none'">
+            </div>
+            <h1 class="text-4xl font-black text-slate-800 mb-2 tracking-tight">আসসালামু আলাইকুম!</h1>
+            <p class="text-slate-500 font-bold mb-6 text-base">স্বাগতম English is Fun Aayat-এ! চলো সহজে মজায় মজায় ইংরেজি গ্রামার শিখি।</p>
+            <div class="w-full bg-white border-2 border-slate-200 rounded-2xl p-5 duo-card mb-6 text-left">
+                <label class="block font-black text-slate-700 mb-2 text-sm">তোমার নাম লেখো (Type Your Name):</label>
+                <input type="text" id="input-username" value="Aayat" placeholder="যেমন: আয়াত" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 font-bold text-lg focus:outline-none focus:border-green-500">
+            </div>
+            <button onclick="app.login()" class="w-full py-4 bg-green-500 text-white font-extrabold text-xl rounded-2xl duo-btn-primary uppercase tracking-wider">শুরু করো! <i class="fa-solid fa-arrow-right ml-1"></i></button>
+        </section>
+
+        <section id="screen-dashboard" class="hidden w-full">
+            <div class="mb-6">
+                <h2 class="text-3xl font-black text-slate-800 mb-1">তোমার লার্নিং ম্যাপ (Learning Map)</h2>
+                <p class="text-slate-500 font-bold">একটি মডিউল সিলেক্ট করে খেলা শুরু করো!</p>
+            </div>
+            <div id="module-container" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8"></div>
+            <div class="bg-white border-2 border-slate-200 rounded-2xl p-6 duo-card">
+                <h3 class="text-xl font-black text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-award text-yellow-500 text-2xl"></i> অর্জিত মেডেলসমূহ (Your Badges)</h3>
+                <div id="badge-container" class="flex flex-wrap gap-4"></div>
+            </div>
+        </section>
+
+        <section id="screen-instruction" class="hidden w-full max-w-2xl mx-auto">
+            <div class="flex items-center justify-between mb-6 gap-4">
+                <button onclick="app.confirmExit()" class="text-slate-400 font-black text-2xl p-2">✕</button>
+                <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden"><div id="instruction-progress" class="bg-blue-500 h-full transition-all duration-300"></div></div>
+                <div class="font-bold text-slate-400 min-w-[60px] text-right" id="instruction-step-count">Rule 1/2</div>
+            </div>
+            <div class="bg-white border-2 border-slate-200 rounded-2xl p-6 duo-card mb-6">
+                <span id="ins-badge-topic" class="bg-blue-100 text-blue-600 font-black px-3 py-1 rounded-full text-xs mb-4 inline-block uppercase">CONCEPT INTRODUCTION</span>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-800 mb-2" id="ins-title-en">...</h2>
+                <p class="text-slate-500 font-bold mb-4" id="ins-title-bn">...</p>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 text-slate-700 mb-6">
+                    <div class="font-bold text-amber-800 mb-1.5"><i class="fa-solid fa-lightbulb text-amber-600"></i> চলো একটি সহজ গল্প দিয়ে বুঝি (Analogy):</div>
+                    <p id="ins-analogy" class="leading-relaxed font-medium">...</p>
+                </div>
+                <div class="bg-green-50 border-2 border-green-200 rounded-xl p-5 mb-6">
+                    <div class="text-xs font-extrabold text-green-700 mb-2 uppercase tracking-wider">মূল নিয়ম (The Grammar Rule)</div>
+                    <div class="text-xl font-black text-slate-800 mb-2" id="ins-rule-en">...</div>
+                    <hr class="border-green-200 my-2">
+                    <div class="text-base font-bold text-slate-700" id="ins-rule-bn">...</div>
+                </div>
+                <div>
+                    <h4 class="font-black text-slate-800 mb-3 text-lg"><i class="fa-solid fa-book-open text-blue-500"></i> উদাহরণগুলো লক্ষ্য করো (Examples):</h4>
+                    <div id="ins-examples-list" class="space-y-4"></div>
+                </div>
+            </div>
+            <button onclick="app.startPracticePhase()" class="w-full py-4 bg-green-500 text-white font-extrabold text-xl rounded-2xl duo-btn-primary">চলো প্র্যাকটিস করি! <i class="fa-solid fa-gamepad ml-1"></i></button>
+        </section>
+
+        <section id="screen-practice" class="hidden w-full max-w-2xl mx-auto">
+            <div class="flex items-center justify-between mb-4 gap-4">
+                <button onclick="app.confirmExit()" class="text-slate-400 font-black text-2xl p-2">✕</button>
+                <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden"><div id="practice-progress" class="bg-green-500 h-full transition-all duration-300"></div></div>
+                <div class="font-bold text-slate-500 text-sm bg-slate-100 px-3 py-1 rounded-full border border-slate-200 flex items-center gap-1.5"><i class="fa-solid fa-brain text-blue-500"></i> <span id="practice-difficulty">Easy</span></div>
+            </div>
+            <div class="mb-6">
+                <h3 id="practice-prompt-label" class="text-lg font-black text-slate-400 mb-2 uppercase tracking-wide">Choose the correct answer:</h3>
+                <div class="bg-white border-2 border-slate-200 rounded-2xl p-6 duo-card">
+                    <p class="text-2xl font-black text-slate-800 mb-3" id="prac-question-text">...</p>
+                    <p class="text-lg font-bold text-slate-500" id="prac-question-translation">...</p>
+                </div>
+            </div>
+            <div id="prac-options-grid" class="grid grid-cols-1 gap-3 mb-28"></div>
+            <div id="footer-evalator" class="fixed bottom-0 left-0 right-0 bg-white border-t-2 border-slate-200 py-4 px-4 z-50 shadow-lg">
+                <div class="max-w-2xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div id="eval-feedback-text" class="hidden flex-1 text-left w-full"></div>
+                    <div class="w-full md:w-auto min-w-[180px] text-right">
+                        <button id="btn-eval-action" onclick="app.evaluateSelection()" class="w-full px-8 py-4 bg-slate-200 text-slate-400 font-extrabold text-lg rounded-2xl cursor-not-allowed" disabled>Check Answer</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-report" class="hidden w-full max-w-md mx-auto text-center py-6">
+            <div class="text-7xl mb-4 pulse-slow">🎉</div>
+            <h2 class="text-3xl font-black text-slate-800 mb-1" id="report-title">Completed!</h2>
+            <p class="text-slate-500 font-bold mb-6 text-lg" id="report-subtitle">দারুণ খেলেছ! তুমি সফলভাবে মডিউলটি শেষ করেছ।</p>
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-white border-2 border-slate-200 p-4 rounded-xl duo-card"><div class="text-xs font-black text-slate-400 uppercase">XP Earned</div><div class="text-3xl font-black text-green-500 mt-1" id="report-xp">+0 XP</div></div>
+                <div class="bg-white border-2 border-slate-200 p-4 rounded-xl duo-card"><div class="text-xs font-black text-slate-400 uppercase">Accuracy</div><div class="text-3xl font-black text-blue-500 mt-1" id="report-accuracy">0%</div></div>
+            </div>
+            <div id="report-badge-award-card" class="hidden bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-6 mb-6 flex flex-col items-center">
+                <div class="text-5xl mb-2">🏅</div>
+                <div class="text-xs font-extrabold text-yellow-700 uppercase tracking-widest">New Badge Unlocked!</div>
+                <div class="text-2xl font-black text-slate-800 mt-1" id="report-badge-title">Master</div>
+            </div>
+            <div id="report-cert-block" class="bg-white border-2 border-slate-200 rounded-2xl p-5 duo-card mb-6">
+                <h4 class="font-bold text-slate-700 mb-3 text-sm">তোমার অফিশিয়াল লার্নিং সার্টিফিকেট ডাউনলোড করো:</h4>
+                <button onclick="app.showCertificateScreen()" class="w-full py-3 bg-amber-500 text-white font-extrabold rounded-xl duo-btn-amber">সার্টিফিকেট তৈরি করো <i class="fa-solid fa-award ml-1"></i></button>
+            </div>
+            <button onclick="app.showDashboard()" class="w-full py-4 bg-green-500 text-white font-extrabold text-xl rounded-2xl duo-btn-primary">ড্যাশবোর্ডে ফিরে যাও <i class="fa-solid fa-chevron-right ml-1"></i></button>
+        </section>
+
+        <section id="screen-certificate" class="hidden w-full max-w-2xl mx-auto py-4">
+            <div class="flex items-center justify-between mb-6 no-print">
+                <button onclick="app.showDashboard()" class="text-slate-500 font-bold bg-white px-4 py-2 border rounded-xl hover:bg-slate-50">✕ বন্ধ করো (Close)</button>
+                <button onclick="window.print()" class="px-5 py-2.5 bg-slate-800 text-white font-extrabold rounded-xl text-sm shadow flex items-center gap-2"><i class="fa-solid fa-print"></i> প্রিন্ট / PDF সেভ</button>
+            </div>
+            <div id="print-certificate-canvas" class="w-full bg-white border-[16px] border-double border-amber-600 p-8 md:p-12 rounded-3xl relative text-center shadow-xl">
+                <div class="absolute top-4 left-4 text-3xl opacity-20">📜</div>
+                <div class="absolute bottom-4 right-4 text-3xl opacity-20">🎓</div>
+                <h1 class="text-3xl md:text-4xl font-black tracking-widest text-amber-800 uppercase mt-2">Certificate of Excellence</h1>
+                <p class="italic text-slate-400 text-lg my-4 font-serif">This proudly certifies that</p>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-800 border-b-2 border-dashed border-amber-300 w-3/4 mx-auto pb-2 capitalize my-4 font-serif" id="cert-render-name">Student Name</h2>
+                <p class="text-slate-600 max-w-md mx-auto leading-relaxed text-base font-medium my-4">has successfully mastered all core adaptive pathways, answered comprehensive rule variations, and cleared the final examination for topic module:</p>
+                <h3 class="text-2xl md:text-3xl font-black text-green-600 my-2 tracking-wide" id="cert-render-module">Module Name</h3>
+                <div class="mt-6 p-3 bg-slate-50 border rounded-xl inline-block text-sm font-bold text-slate-500">
+                    Final Exam Accuracy: <span class="text-blue-600 font-black text-base" id="cert-render-score">0%</span>
+                </div>
+                <div class="text-xs font-bold text-slate-400 mt-8 tracking-wider uppercase" id="cert-render-date">Date</div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const CURRICULUM_DATABASE = [
+            {
+                id: "right-form-of-verb",
+                title: "Right Form of Verbs",
+                subtitle: "ক্রিয়ার সঠিক রূপ ব্যবহার",
+                badgeName: "Verb Master",
+                badgeIcon: "🔥",
+                rules: [
+                    {
+                        id: "rfv-rule-1",
+                        titleEn: "Always True & Everyday Habits",
+                        titleBn: "চিরন্তন সত্য ও প্রতিদিনের অভ্যাস",
+                        analogy: "যদি কোনো কাজ প্রতিদিন ঘটে, বা এটি একটি চিরন্তন সত্য হয় (যেমন সূর্য ওঠা), তবে এটি তার সাধারণ, নিয়মিত রূপে (Present Simple Tense) থাকে।",
+                        ruleEn: "If an action happens as a routine habit or a timeless universal truth, the verb remains in the Present Indefinite/Simple tense.",
+                        ruleBn: "অভ্যাসগত কাজ বা চিরন্তন সত্যের ক্ষেত্রে বাক্যটি সর্বদা Present Indefinite Tense-এ প্রকাশ করতে হয়।",
+                        examples: [
+                            { en: "The sun rises in the east every morning.", bn: "সূর্য প্রতিদিন সকালে পুবে ওঠে।" },
+                            { en: "Aayat reads her Bangla textbook before breakfast.", bn: "আয়াত সকালের নাস্তার আগে তার বাংলা পাঠ্যবই পড়ে।" }
+                        ],
+                        questions: [
+                            { id: "rfv-r1-q1", level: "easy", options: ["go", "goes", "going", "gone"], prompt: "Alik ______ to school regularly.", translation: "আলিক নিয়মিত স্কুলে যায়।", answer: "goes", feedbackCorrect: "চমৎকার! Alik থার্ড পারসন সিঙ্গুলার হওয়ায় 'goes' সঠিক।", feedbackWrong: "ভুল হয়েছে। নিয়মিত অভ্যাসের ক্ষেত্রে Alik-এর সাথে 'goes' হবে।" },
+                            { id: "rfv-r1-q2", level: "easy", options: ["freeze", "freezes", "freezing", "froze"], prompt: "Water ______ into ice when it is very cold.", translation: "খুব ঠান্ডা হলে পানি জমে বরফে পরিণত হয়।", answer: "freezes", feedbackCorrect: "ঠিক! এটি একটি বৈজ্ঞানিক সত্য, তাই 'freezes' সঠিক।", feedbackWrong: "এটি চিরন্তন সত্য। Water-এর সাথে 'freezes' ব্যবহার করো।" },
+                            { id: "rfv-r1-q3", level: "medium", options: ["fly", "flies", "flying", "flown"], prompt: "Birds ______ high in the clear sky.", translation: "পাখিরা মুক্ত আকাশে উঁচুতে ওড়ে।", answer: "fly", feedbackCorrect: "দারুণ! Birds বহুবচন (Plural), তাই ভার্ব পরিবর্তনহীন 'fly' থাকবে।", feedbackWrong: "পাখিরা (Birds) বহুবচন, তাই শেষে s/es ছাড়া শুধু 'fly' হবে।" }
+                        ],
+                        quiz: [
+                            { id: "rfv-r1-qz1", level: "medium", options: ["walk", "walks", "walking", "walked"], prompt: "Aayat ______ to her primary school every morning.", translation: "আয়াত প্রতিদিন সকালে তার প্রাথমিক বিদ্যালয়ে হাঁটে।", answer: "walks", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "rfv-rule-2",
+                        titleEn: "The Lonely Subject 'S/ES' Team",
+                        titleBn: "একা কর্তার জন্য 'S/ES' টিম",
+                        analogy: "যখন একজন একক ব্যক্তি (He, She, Aayat) বর্তমানে কোনো কাজ একা করে, তখন বাক্যটির ভারসাম্য রাখতে ভার্বের শেষে 's' বা 'es' বন্ধুটিকে যোগ করতে হয়।",
+                        ruleEn: "When a third-person singular subject performs an action in the present, add 's' or 'es' to the base verb. Plural subjects require no modification.",
+                        ruleBn: "সাবজেক্ট Third Person Singular Number হলে মূল ভার্বের শেষে 's' বা 'es' যুক্ত হয়। Plural হলে মূল রূপই বসে।",
+                        examples: [
+                            { en: "Aasfa sings a sweet Bhatiali song.", bn: "আসফা একটি মিষ্টি ভাটিয়ালি গান গায়।" },
+                            { en: "Aayat and Alik play carrom together.", bn: "আয়াত এবং আলিক একসাথে ক্যারম খেলে।" }
+                        ],
+                        questions: [
+                            { id: "rfv-r2-q1", level: "easy", options: ["like", "likes", "liking", "liked"], prompt: "He ______ to eat ripe mangoes.", translation: "সে পাকা আম খেতে পছন্দ করে।", answer: "likes", feedbackCorrect: "বাহ! He একা (Singular), তাই 'likes' সঠিক।", feedbackWrong: "He-এর সাথে ভার্বে 's' যুক্ত হয়ে 'likes' হবে।" },
+                            { id: "rfv-r2-q2", level: "medium", options: ["live", "lives", "living", "lived"], prompt: "They ______ near the big Padma River.", translation: "তারা বড় পদ্মা নদীর কাছে বাস করে।", answer: "live", feedbackCorrect: "দুর্দান্ত! They মানে অনেকে (Plural), তাই 'live' অপরিবর্তিত থাকবে।", feedbackWrong: "They বহুবচন হওয়ায় কোনো 's' লাগবে না, শুধু 'live' হবে।" }
+                        ],
+                        quiz: [
+                            { id: "rfv-r2-qz1", level: "medium", options: ["know", "knows", "knowing", "knew"], prompt: "Aasfa ______ how to cook delicious khichuri.", translation: "আসফা জানে কীভাবে সুস্বাদু খিচুড়ি রাঁধতে হয়।", answer: "knows", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "rfv-rule-3",
+                        titleEn: "Time Travel to the Past",
+                        titleBn: "অতীতের গল্প",
+                        analogy: "yesterday, last year, বা ago-এর মতো শব্দগুলো টাইম মেশিনের মতো কাজ করে। এগুলো দেখলে ভার্বটিকে তার অতীত রূপ (Past Tense) দিতে হবে।",
+                        ruleEn: "When past time markers like yesterday, last, or ago appear, the verb must be written in its Past Simple form (V2).",
+                        ruleBn: "বাক্যে অতীত নির্দেশক শব্দ (yesterday, last night/month, ago) থাকলে Past Indefinite Tense হয়।",
+                        examples: [
+                            { en: "Alik lost his blue sharpener yesterday.", bn: "আলিক গতকাল তার নীল শার্পনারটি হারিয়ে ফেলেছে।" }
+                        ],
+                        questions: [
+                            { id: "rfv-r3-q1", level: "easy", options: ["write", "writes", "wrote", "written"], prompt: "Aayat ______ a letter to her grandmother yesterday.", translation: "আয়াত গতকাল তার দাদীকে একটি চিঠি লিখেছিল।", answer: "wrote", feedbackCorrect: "সাবাশ! 'yesterday' থাকার কারণে write-এর পাস্ট ফর্ম 'wrote' হয়েছে।", feedbackWrong: "yesterday অতীত নির্দেশ করে, তাই write থেকে 'wrote' হবে।" },
+                            { id: "rfv-r3-q2", level: "medium", options: ["buy", "buys", "bought", "buying"], prompt: "Aasfa ______ a red glass bangle from the fair a week ago.", translation: "আসফা এক সপ্তাহ আগে মেলা থেকে একটি লাল কাঁচের চুড়ি কিনেছিল।", answer: "bought", feedbackCorrect: "অসাধারণ! 'ago' অতীতের সংকেত।", feedbackWrong: "এক সপ্তাহ আগের কথা (ago), তাই buy-এর পাস্ট ফর্ম 'bought' হবে।" }
+                        ],
+                        quiz: [
+                            { id: "rfv-r3-qz1", level: "medium", options: ["find", "finds", "found", "finding"], prompt: "Yesterday, Alik ______ a shiny silver coin on the playground.", translation: "গতকাল আলিক খেলার মাঠে একটি চকচকে রূপালী মুদ্রা পেয়েছিল।", answer: "found", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "rfv-rule-4",
+                        titleEn: "Action Moving Right Now",
+                        titleBn: "এই মুহূর্তে যা চলছে",
+                        analogy: "যদি কোনো কাজ এই মুহূর্তে আমাদের চোখের সামনে লাইভ ঘটতে থাকে, তবে সাহায্যকারী বন্ধু (am, is, are) এনে ভার্বের শেষে একটি '-ing' লেজ যুক্ত করতে হবে।",
+                        ruleEn: "If an action is currently happening at the moment of speaking, use the Present Continuous tense (am/is/are + verb-ing).",
+                        ruleBn: "বর্তমানে কোনো কাজ চলছে বোঝালে (now, right now, at this moment) am/is/are-এর পর ভার্বের সাথে -ing যুক্ত হয়।",
+                        examples: [
+                            { en: "Aasfa is drawing a map of Bangladesh right now.", bn: "আসফা এই মুহূর্তে বাংলাদেশের একটি মানচিত্র আঁকছে।" }
+                        ],
+                        questions: [
+                            { id: "rfv-r4-q1", level: "easy", options: ["reads", "read", "is reading", "are reading"], prompt: "Aayat ______ an exciting storybook at this moment.", translation: "আয়াত এই মুহূর্তে একটি চমৎকার গল্পের বই পড়ছে।", answer: "is reading", feedbackCorrect: "সঠিক! 'at this moment' মানে কাজটি এখন চলছে।", feedbackWrong: "এই মুহূর্তে কাজটি চলছে, তাই আয়াত-এর সাথে 'is reading' হবে।" }
+                        ],
+                        quiz: [
+                            { id: "rfv-r4-qz1", level: "medium", options: ["write", "writes", "is writing", "are writing"], prompt: "The Fourth-grade students ______ an English essay right now.", translation: "চতুর্থ শ্রেণীর শিক্ষার্থীরা এই মুহূর্তে একটি ইংরেজি প্রবন্ধ লিখছে।", answer: "are writing", feedbackCorrect: "সঠিক! শিক্ষার্থীরা অনেকজন (Plural), তাই 'are writing' হয়েছে।", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "rfv-rule-5",
+                        titleEn: "The Superpower Helper Words",
+                        titleBn: "শক্তিশালী সাহায্যকারী শব্দ",
+                        analogy: "can, may, must, বা should হলো সুপারপাওয়ার সাহায্যকারী শব্দ (Modals)। এদের পরের মূল অ্যাকশন ভার্বটি একদম চাপমুক্ত হয়ে তার আসল বা মূল রূপে (Base Form) বসে।",
+                        ruleEn: "After modal auxiliary verbs (can, may, must, should, etc.), the principal verb always takes its absolute base form without any additions.",
+                        ruleBn: "Modal Auxiliaries (can, may, must, should) এর পরে মূল ভার্বের সাথে s/es/ing বা past form যুক্ত হয়্বা Base Form বসে।",
+                        examples: [
+                            { en: "Alik can speak both Bangla and English fluently.", bn: "আলিক অনর্গল বাংলা এবং ইংরেজি উভয় ভাষাতেই কথা বলতে পারে।" }
+                        ],
+                        questions: [
+                            { id: "rfv-r5-q1", level: "easy", options: ["drink", "drinks", "drinking", "drank"], prompt: "Aayat should ______ warm milk for good health.", translation: "ভালো স্বাস্থ্যের জন্য আয়াতের গরম দুধ পান করা উচিত।", answer: "drink", feedbackCorrect: "দারুণ! should-এর পর ভার্বের মূল রূপ 'drink' বসেছে।", feedbackWrong: "should একটি মডেল ভার্ব, এর পর ভার্বের আসল রূপ 'drink' হবে।" }
+                        ],
+                        quiz: [
+                            { id: "rfv-r5-qz1", level: "medium", options: ["run", "runs", "running", "ran"], prompt: "Alik can ______ faster than any other boy in class.", translation: "আলিক ক্লাসের অন্য যেকোনো ছেলের চেয়ে দ্রুত দৌড়াতে পারে।", answer: "run", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "rfv-rule-6",
+                        titleEn: "The 'To' Purpose Arrow",
+                        titleBn: "উদ্দেশ্য বোঝাতে 'To' এর তীর",
+                        analogy: "আমরা যখন কোনো কাজের ঠিক আগে 'to' ব্যবহার করি, তখন এটি বোঝায় আমরা কাজটি কেন করছি। এই তীরটি ভার্বকে রক্ষা করে, তাই ভার্বটি সবসময় তার আসল বা মূল রূপেই (Base Form) বসে।",
+                        ruleEn: "When the preposition 'to' is used to indicate purpose (Infinitive), it must be followed by the base form of the verb.",
+                        ruleBn: "উদ্দেশ্যমূলক 'to' (Infinitive to) এর পরে সবসময় ভার্বের Base Form বা মূল রূপ বসে।",
+                        examples: [
+                            { en: "Aayat went to the local market to buy fresh guavas.", bn: "আয়াত তাজা পেয়ারা কিনতে স্থানীয় বাজারে গিয়েছিল।" }
+                        ],
+                        questions: [
+                            { id: "rfv-r6-q1", level: "easy", options: ["study", "studies", "studying", "studied"], prompt: "Aasfa sat down near the lamp to ______ for her exam.", translation: "আসফা পরীক্ষার জন্য পড়াশোনা করতে প্রদীপের কাছে বসল।", answer: "study", feedbackCorrect: "বাহ! to-এর পর ইনফিনিটিভ হিসেবে 'study' একদম সঠিক।", feedbackWrong: "to-এর পর ভার্বের বেইজ ফর্ম বসবে, তাই 'study' হবে।" }
+                        ],
+                        quiz: [
+                            { id: "rfv-r6-qz1", level: "medium", options: ["read", "reads", "reading", "readed"], prompt: "Aayat loves to ______ exciting fairy tale stories.", translation: "আয়াত চমৎকার রূপকথার গল্প পড়তে ভালোবাসে।", answer: "read", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "rfv-rule-7",
+                        titleEn: "Recently Finished Work (Just/Already)",
+                        titleBn: "সদ্য শেষ হওয়া কাজ",
+                        analogy: "যখন কোনো কাজ এইমাত্র শেষ হয়েছে (just, already, recently), তখন আমরা has/have এর সাথে ভার্বের 3rd form (Past Participle) বসাই। কাজ শেষ, কিন্তু রেশ এখনো আছে!",
+                        ruleEn: "If a sentence contains words like 'just', 'already', 'recently', use the Present Perfect Tense (have/has + V3).",
+                        ruleBn: "বাক্যে just, just now, already, recently ইত্যাদি থাকলে Present Perfect Tense (have/has + Past Participle) হয়।",
+                        examples: [
+                            { en: "Alik has already finished his homework.", bn: "আলিক ইতোমধ্যেই তার বাড়ির কাজ শেষ করেছে।" }
+                        ],
+                        questions: [
+                            { id: "rfv-r7-q1", level: "medium", options: ["reach", "reaches", "has reached", "reached"], prompt: "The train ______ the station just now.", translation: "ট্রেনটি এইমাত্র স্টেশনে পৌঁছেছে।", answer: "has reached", feedbackCorrect: "সঠিক! just now থাকার কারণে has reached হয়েছে।", feedbackWrong: "just now থাকলে has/have + V3 বসে।" },
+                            { id: "rfv-r7-q2", level: "hard", options: ["eat", "ate", "has eaten", "eating"], prompt: "Aayat ______ her lunch recently.", translation: "আয়াত সম্প্রতি তার দুপুরের খাবার খেয়েছে।", answer: "has eaten", feedbackCorrect: "চমৎকার! recently থাকলে Present Perfect Tense হয়।", feedbackWrong: "recently থাকলে has eaten হবে।" }
+                        ],
+                        quiz: [
+                            { id: "rfv-r7-qz1", level: "medium", options: ["see", "saw", "has seen", "seeing"], prompt: "Aasfa ______ a beautiful bird just now.", translation: "আসফা এইমাত্র একটি সুন্দর পাখি দেখেছে।", answer: "has seen", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "wh-questions",
+                title: "WH Questions",
+                subtitle: "প্রশ্নবোধক বাক্য তৈরি",
+                badgeName: "WH Expert",
+                badgeIcon: "⚡",
+                rules: [
+                    {
+                        id: "wh-rule-1",
+                        titleEn: "WHO Looks for People",
+                        titleBn: "'Who' মানুষকে খোঁজে",
+                        analogy: "যখন আমাদের মন কোনো কাজ করা ব্যক্তির আসল পরিচয় জানার ইচ্ছা প্রকাশ করে, তখন আমরা Who ব্যবহার করি।",
+                        ruleEn: "Use the WH-word 'Who' when asking about the identity of a person or people.",
+                        ruleBn: "কোনো ব্যক্তির পরিচয় বা কে কাজটি করেছে তা জানতে 'Who' ব্যবহার করা হয়।",
+                        examples: [
+                            { en: "Who teaches you beautiful drawing?", bn: "তোমাকে সুন্দর ড্রয়িং কে শেখায়?" }
+                        ],
+                        questions: [
+                            { id: "wh-r1-q1", level: "easy", options: ["Who", "What", "Where", "When"], prompt: "______ made this delicious coconut pitha? (Answer: Grandmother)", translation: "এই সুস্বাদু নারকেল পিঠা কে তৈরি করেছে? (উত্তর: দাদী)", answer: "Who", feedbackCorrect: "দারুণ! দাদী একজন মানুষ, তাই 'Who' সঠিক চাবি।", feedbackWrong: "ব্যক্তির নাম জানতে চাইলে 'Who' ব্যবহার করতে হয়।" }
+                        ],
+                        quiz: [
+                            { id: "wh-r1-qz1", level: "medium", options: ["Who", "What", "Where", "When"], prompt: "______ is your favorite teacher? (Answer: Mr. Amin)", translation: "তোমার প্রিয় শিক্ষক কে? (উত্তর: জনাব আমিন)", answer: "Who", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "wh-rule-2",
+                        titleEn: "WHAT Looks for Things & Actions",
+                        titleBn: "'What' বস্তু ও কাজকে খোঁজে",
+                        analogy: "যখন আমরা কোনো মানুষ সম্পর্কে নয়, বরং কোনো বস্তু, নির্জীব জিনিস, শখ, বা কোনো কাজ সম্পর্কে জানতে চাই, তখন আমরা What ব্যবহার করি।",
+                        ruleEn: "Use the WH-word 'What' to ask about specific things, objects, professions, or activities.",
+                        ruleBn: "কোনো বস্তু, বিষয় বা কাজের তথ্য জানতে 'What' দিয়ে প্রশ্ন করা হয়।",
+                        examples: [
+                            { en: "What is Alik eating? (He is eating a ripe mango).", bn: "আলিক কী খাচ্ছে? (সে একটি পাকা আম খাচ্ছে)।" }
+                        ],
+                        questions: [
+                            { id: "wh-r2-q1", level: "easy", options: ["Who", "What", "Where", "When"], prompt: "______ is inside Aayat's schoolbag? (Answer: A pencil box)", translation: "আয়াতের স্কুলব্যাগের ভেতরে কী আছে? (উত্তর: একটি পেন্সিল বক্স)", answer: "What", feedbackCorrect: "দারুণ! পেন্সিল বক্স একটি বস্তু, তাই 'What' সঠিক।", feedbackWrong: "বস্তুর ক্ষেত্রে জানতে চাইলে 'What' ব্যবহার করতে হয়।" }
+                        ],
+                        quiz: [
+                            { id: "wh-r2-qz1", level: "medium", options: ["Where", "What", "Who", "When"], prompt: "______ is the name of our country? (Answer: Bangladesh)", translation: "আমাদের দেশের নাম কী? (উত্তর: বাংলাদেশ)", answer: "What", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "wh-rule-3",
+                        titleEn: "WHERE Looks for Places",
+                        titleBn: "'Where' জায়গাকে খোঁজে",
+                        analogy: "Where শব্দটি একটি জিপিএস (GPS) এর মতো কাজ করে। কোনো কিছু ঠিক কোন জায়গায়, দেশে বা রুমে ঘটছে তা জানার জন্য আমরা এটি ব্যবহার করি।",
+                        ruleEn: "Use the WH-word 'Where' to ask about locations, places, or directions.",
+                        ruleBn: "স্থান বা অবস্থান সম্পর্কে জানতে 'Where' ব্যবহার করে প্রশ্ন করা হয়।",
+                        examples: [
+                            { en: "Where does Aasfa live? (She lives in Dhaka).", bn: "আসফা কোথায় বাস করে? (সে ঢাকায় বাস করে)।" }
+                        ],
+                        questions: [
+                            { id: "wh-r3-q1", level: "easy", options: ["Who", "What", "Where", "When"], prompt: "______ did Alik park his green bicycle? (Answer: Under the tree)", translation: "আলিক তার সবুজ বাইসাইকেলটি কোথায় পার্ক করল? (উত্তর: গাছের নিচে)", answer: "Where", feedbackCorrect: "দারুণ! স্থান জানতে চাওয়া হয়েছে, তাই 'Where' সঠিক।", feedbackWrong: "অবস্থান বা জায়গা জানতে চাইলে 'Where' ব্যবহার করতে হয়।" }
+                        ],
+                        quiz: [
+                            { id: "wh-r3-qz1", level: "medium", options: ["Where", "What", "Who", "When"], prompt: "______ do they go to buy books? (Answer: To Banglabazar)", translation: "তারা বই কিনতে কোথায় যায়? (উত্তর: বাংলাবাজারে)", answer: "Where", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "wh-rule-4",
+                        titleEn: "WHEN Looks for Time",
+                        titleBn: "'When' সময়কে খোঁজে",
+                        analogy: "When শব্দটি একটি ঘড়ি বা ক্যালেন্ডারের মতো কাজ করে। কোনো কাজ ঠিক কোন সময়, দিন বা তারিখে ঘটেছে তা জানার জন্য এটি ব্যবহার করি।",
+                        ruleEn: "Use the WH-word 'When' to inquire about time, days, dates, or seasons.",
+                        ruleBn: "কোনো কাজের সময় বা কাল সম্পর্কে জানতে 'When' ব্যবহার করে প্রশ্ন করা হয়।",
+                        examples: [
+                            { en: "When does Aayat wake up? (She wakes up at 6 AM).", bn: "আয়াত কখন জেগে ওঠে? (সে সকাল ৬টায় জেগে ওঠে)।" }
+                        ],
+                        questions: [
+                            { id: "wh-r4-q1", level: "easy", options: ["Who", "What", "Where", "When"], prompt: "______ does your school bell ring? (Answer: At 8:30 AM)", translation: "তোমাদের স্কুলের ঘণ্টা কখন বাজে? (উত্তর: সকাল ৮:৩০ মিনিটে)", answer: "When", feedbackCorrect: "দারুণ! সময় জানতে চাওয়া হয়েছে, তাই 'When' সঠিক।", feedbackWrong: "সময় জানতে 'When' ব্যবহার করতে হয়।" }
+                        ],
+                        quiz: [
+                            { id: "wh-r4-qz1", level: "medium", options: ["Where", "What", "Who", "When"], prompt: "______ will the sports competition start? (Answer: Next Monday)", translation: "ক্রীড়া প্রতিযোগিতা কখন শুরু হবে? (উত্তর: আগামী সোমবার)", answer: "When", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "wh-rule-5",
+                        titleEn: "WHY Looks for Reasons",
+                        titleBn: "'Why' কারণকে খোঁজে",
+                        analogy: "Why শব্দটি একটি গোয়েন্দার মতো, যা কোনো কাজের পেছনের আসল কারণ বা উদ্দেশ্য খুঁজে বের করে।",
+                        ruleEn: "Use the WH-word 'Why' to ask for reasons, purposes, or explanations.",
+                        ruleBn: "কোনো ঘটনার কারণ বা উদ্দেশ্য জানতে 'Why' দিয়ে প্রশ্ন করা হয়।",
+                        examples: [
+                            { en: "Why do we boil water? (To kill harmful germs).", bn: "আমরা পানি কেন ফোটাই? (ক্ষতিকর জীবাণু ধ্বংস করার জন্য)।" }
+                        ],
+                        questions: [
+                            { id: "wh-r5-q1", level: "easy", options: ["Who", "What", "Where", "Why"], prompt: "______ was Aayat late for class? (Answer: Because her van broke down)", translation: "আয়াত ক্লাসে কেন দেরি করেছিল? (উত্তর: কারণ তার ভ্যান নষ্ট হয়েছিল)", answer: "Why", feedbackCorrect: "দারুণ! কারণ বোঝাচ্ছে, তাই 'Why' সঠিক।", feedbackWrong: "দেরি হওয়ার কারণ জানতে 'Why' ব্যবহার করতে হয়।" }
+                        ],
+                        quiz: [
+                            { id: "wh-r5-qz1", level: "medium", options: ["Where", "What", "Who", "Why"], prompt: "______ is he crying? (Answer: Because he is sad)", translation: "সে কেন কাঁদছে? (উত্তর: কারণ সে দুঃখিত)", answer: "Why", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "wh-rule-6",
+                        titleEn: "HOW Looks for Manner & Age",
+                        titleBn: "'How' অবস্থা ও উপায় খোঁজে",
+                        analogy: "How শব্দটি কোনো কাজ করার পদ্ধতি বা উপায়, কারও স্বাস্থ্যের অবস্থা, অথবা বয়স ও সংখ্যা জানতে ব্যবহৃত হয়।",
+                        ruleEn: "Use the WH-word 'How' to ask about process, condition, age, or quantity.",
+                        ruleBn: "কোনো কাজের পদ্ধতি, কারও অবস্থা, বা বয়স জানতে 'How' ব্যবহৃত হয়।",
+                        examples: [
+                            { en: "How old is Alik now? (He is 9 years old).", bn: "আলিকের বয়স এখন কত? (তার বয়স ৯ বছর)।" }
+                        ],
+                        questions: [
+                            { id: "wh-r6-q1", level: "easy", options: ["Who", "What", "Where", "How"], prompt: "______ is your grandmother feeling today? (Answer: Much better)", translation: "তোমার দাদী আজ কেমন বোধ করছেন? (উত্তর: অনেক ভালো)", answer: "How", feedbackCorrect: "দারুণ! স্বাস্থ্যের অবস্থা জানতে 'How' সঠিক।", feedbackWrong: "কেমন আছেন বা কেমন বোধ করছেন জানতে 'How' ব্যবহার করতে হয়।" }
+                        ],
+                        quiz: [
+                            { id: "wh-r6-qz1", level: "medium", options: ["Where", "What", "Who", "How"], prompt: "______ did you solve this math? (Answer: Easily)", translation: "তুমি কীভাবে এই অঙ্কটি সমাধান করলে? (উত্তর: সহজে)", answer: "How", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "wh-rule-7",
+                        titleEn: "WHICH Looks for Choices",
+                        titleBn: "'Which' পছন্দকে খোঁজে",
+                        analogy: "যখন তোমার সামনে কয়েকটি অপশন বা জিনিস থাকে এবং নির্দিষ্ট একটিকে বেছে নিতে হয়, তখন Which ব্যবহার করা হয়।",
+                        ruleEn: "Use the WH-word 'Which' when asking someone to specify a choice from a limited set of options.",
+                        ruleBn: "নির্দিষ্ট কোনো বস্তু বা ব্যক্তি বেছে নিতে বললে 'Which' (কোনটি) ব্যবহার করা হয়।",
+                        examples: [
+                            { en: "Which color do you like more, red or blue? (I like blue).", bn: "তুমি কোন রঙটি বেশি পছন্দ করো, লাল নাকি নীল? (আমি নীল পছন্দ করি)।" }
+                        ],
+                        questions: [
+                            { id: "wh-r7-q1", level: "medium", options: ["What", "Which", "Where", "Who"], prompt: "______ dress will Aayat wear to the party? The red or the green one?", translation: "পার্টিতে আয়াত কোন জামাটি পরবে? লালটি নাকি সবুজটি?", answer: "Which", feedbackCorrect: "সঠিক! যখন অপশন দেওয়া থাকে তখন 'Which' বসে।", feedbackWrong: "নির্দিষ্ট পছন্দ জানতে Which ব্যবহৃত হয়।" }
+                        ],
+                        quiz: [
+                            { id: "wh-r7-qz1", level: "medium", options: ["Why", "What", "Which", "When"], prompt: "______ is your pen? The blue one or the black one?", translation: "তোমার কলম কোনটি? নীলটি নাকি কালোটি?", answer: "Which", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "wh-rule-8",
+                        titleEn: "WHOSE Looks for Owners",
+                        titleBn: "'Whose' মালিককে খোঁজে",
+                        analogy: "Whose শব্দটি জানতে চায় কোনো জিনিস কার। এটি মালিকানা বা অধিকার নির্দেশ করে।",
+                        ruleEn: "Use the WH-word 'Whose' to ask about ownership or possession.",
+                        ruleBn: "কোনো কিছুর মালিক কে (কার) তা জানতে 'Whose' ব্যবহার করা হয়।",
+                        examples: [
+                            { en: "Whose book is this? (It is Aasfa's book).", bn: "এটি কার বই? (এটি আসফার বই)।" }
+                        ],
+                        questions: [
+                            { id: "wh-r8-q1", level: "medium", options: ["Who", "Whose", "What", "Which"], prompt: "______ bag is lying on the teacher's desk? (Answer: Alik's bag)", translation: "শিক্ষকের ডেস্কে কার ব্যাগ রাখা আছে? (উত্তর: আলিকের ব্যাগ)", answer: "Whose", feedbackCorrect: "অসাধারণ! মালিকানা জানতে 'Whose' বসে।", feedbackWrong: "কার ব্যাগ, অর্থাৎ মালিকানা জানতে 'Whose' বসবে।" }
+                        ],
+                        quiz: [
+                            { id: "wh-r8-qz1", level: "medium", options: ["Whose", "Who", "What", "Where"], prompt: "______ drawing won the first prize? (Answer: Aayat's)", translation: "কার ড্রয়িং প্রথম পুরস্কার জিতেছে? (উত্তর: আয়াতের)", answer: "Whose", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "prepositions",
+                title: "Prepositions",
+                subtitle: "অবস্থান ও সম্পর্কের ব্যবহার",
+                badgeName: "Preposition Pro",
+                badgeIcon: "🎯",
+                rules: [
+                    {
+                        id: "prep-rule-1",
+                        titleEn: "Prepositions Need a Partner",
+                        titleBn: "প্রিপজিশনের সঙ্গী",
+                        analogy: "কোনো অবস্থান নির্দিষ্ট জিনিস ছাড়া অর্থহীন। 'ক্লাসরুমের ভেতরে' - এখানে ক্লাসরুম হলো সঙ্গী।",
+                        ruleEn: "A preposition must link to a noun or pronoun partner.",
+                        ruleBn: "প্রিপজিশন সবসময় তার পরবর্তী কোনো নাউনের সাথে সম্পর্ক স্থাপন করে।",
+                        examples: [
+                            { en: "A green rickshaw pulled up beside the school gate.", bn: "একটি সবুজ রিকশা স্কুলের গেটের পাশে এসে থামল।" }
+                        ],
+                        questions: [
+                            { id: "prep-r1-q1", level: "easy", options: ["into", "on", "at", "under"], prompt: "Alik kicked the football ______ the muddy pond.", translation: "আলিক ফুটবলটি কাদাটে পুকুরের ভেতরে লাথি মারল।", answer: "into", feedbackCorrect: "দারুণ! গতির সাথে ভেতরে প্রবেশ করা বোঝাতে 'into' সঠিক।", feedbackWrong: "ভেতরে স্থানান্তরিত হওয়া বোঝাতে 'into' বসে।" }
+                        ],
+                        quiz: [
+                            { id: "prep-r1-qz1", level: "medium", options: ["under", "on", "above", "through"], prompt: "We sat ______ the tree shadow.", translation: "আমরা গাছের ছায়ার নিচে বসলাম।", answer: "under", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "prep-rule-2",
+                        titleEn: "Positioned Before Nouns",
+                        titleBn: "নামের আগেই বসা",
+                        analogy: "'Pre' মানে 'পূর্বে'। প্রিপজিশনটিকে তার সঙ্গী নাউনের ঠিক আগে বসাতে হবে।",
+                        ruleEn: "Prepositions must be positioned directly before the noun they modify.",
+                        ruleBn: "প্রিপজিশন সাধারণত নাউনের ঠিক পূর্বে বসে তার অবস্থান পরিষ্কার করে।",
+                        examples: [
+                            { en: "Aayat hung her uniform inside the wardrobe.", bn: "আয়াত তার ইউনিফর্মটি আলমারির ভেতরে ঝুলাল।" }
+                        ],
+                        questions: [
+                            { id: "prep-r2-q1", level: "easy", options: ["inside", "on", "at", "under"], prompt: "Keep the pens ______ the drawer.", translation: "কলমগুলো ড্রয়ারের ভেতরে রাখো।", answer: "inside", feedbackCorrect: "সঠিক! ড্রয়ারের ভেতরে বোঝাতে 'inside' বসে।", feedbackWrong: "ভেতরে বোঝাতে 'inside' ব্যবহার করো।" }
+                        ],
+                        quiz: [
+                            { id: "prep-r2-qz1", level: "medium", options: ["above", "on", "in", "at"], prompt: "The birds fly ______ the building.", translation: "পাখিরা ভবনের উপর দিয়ে উড়ে যায়।", answer: "above", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "prep-rule-3",
+                        titleEn: "'IN' for Enclosed & Large Spaces",
+                        titleBn: "'In' বসে বড় জায়গা ও সময়ের আগে",
+                        analogy: "'In' হলো একটি বড় বক্সের মতো। যখন তুমি কোনো বড় শহরের ভেতরে থাকো, বা কোনো বড় বছর/মাসের ভেতরে থাকো, তখন In বসে।",
+                        ruleEn: "Use 'in' for months, years, centuries, and large locations like cities or countries.",
+                        ruleBn: "মাস, বছর, ঋতু এবং বড় স্থান (শহর, দেশ)-এর পূর্বে সর্বদা 'in' বসে।",
+                        examples: [
+                            { en: "Bangladesh became independent in 1971.", bn: "বাংলাদেশ ১৯৭১ সালে স্বাধীন হয়েছিল।" },
+                            { en: "My uncle lives in Dhaka.", bn: "আমার আঙ্কেল ঢাকায় বাস করেন।" }
+                        ],
+                        questions: [
+                            { id: "prep-r3-q1", level: "medium", options: ["at", "on", "in", "to"], prompt: "Aayat was born ______ December.", translation: "আয়াত ডিসেম্বরে জন্মগ্রহণ করেছিল।", answer: "in", feedbackCorrect: "সঠিক! মাসের নামের আগে সবসময় 'in' বসে।", feedbackWrong: "মাসের নামের পূর্বে 'in' ব্যবহার করতে হয়।" },
+                            { id: "prep-r3-q2", level: "medium", options: ["in", "on", "at", "with"], prompt: "There are many tigers ______ the Sundarbans.", translation: "সুন্দরবনে অনেক বাঘ আছে।", answer: "in", feedbackCorrect: "চমৎকার! সুন্দরবন একটি বড় জায়গা, তাই 'in' বসেছে।", feedbackWrong: "বড় স্থানের ভেতরে বোঝাতে 'in' বসে।" }
+                        ],
+                        quiz: [
+                            { id: "prep-r3-qz1", level: "medium", options: ["on", "in", "at", "for"], prompt: "We like to eat pitha ______ winter.", translation: "আমরা শীতকালে পিঠা খেতে পছন্দ করি।", answer: "in", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    },
+                    {
+                        id: "prep-rule-4",
+                        titleEn: "'ON' for Surfaces & Days",
+                        titleBn: "'On' বসে সারফেস ও বারের আগে",
+                        analogy: "'On' মানে স্পর্শ করে থাকা বা ক্যালেন্ডারে কোনো নির্দিষ্ট দিনকে মার্ক করা।",
+                        ruleEn: "Use 'on' for flat surfaces, specific days of the week, and dates.",
+                        ruleBn: "যেকোনো তলের (surface) উপরে এবং বার বা তারিখের পূর্বে 'on' বসে।",
+                        examples: [
+                            { en: "The book is on the table.", bn: "বইটি টেবিলের উপর।" },
+                            { en: "Our school is closed on Fridays.", bn: "আমাদের স্কুল শুক্রবারে বন্ধ থাকে।" }
+                        ],
+                        questions: [
+                            { id: "prep-r4-q1", level: "easy", options: ["in", "at", "on", "by"], prompt: "I will visit my grandmother ______ Monday.", translation: "আমি সোমবারে আমার দাদীর সাথে দেখা করব।", answer: "on", feedbackCorrect: "দারুণ! বারের নামের আগে 'on' বসে।", feedbackWrong: "দিনের (day) নামের পূর্বে 'on' বসবে।" },
+                            { id: "prep-r4-q2", level: "medium", options: ["on", "in", "at", "above"], prompt: "Aasfa hung a beautiful picture ______ the wall.", translation: "আসফা দেয়ালে একটি সুন্দর ছবি ঝুলালো।", answer: "on", feedbackCorrect: "সঠিক! দেয়ালের সারফেসে লেগে থাকা বোঝাতে 'on' বসে।", feedbackWrong: "সারফেসে লেগে থাকা বোঝাতে 'on' হবে।" }
+                        ],
+                        quiz: [
+                            { id: "prep-r4-qz1", level: "medium", options: ["at", "on", "in", "over"], prompt: "We celebrate Independence Day ______ the 26th of March.", translation: "আমরা ২৬শে মার্চ স্বাধীনতা দিবস উদযাপন করি।", answer: "on", feedbackCorrect: "সঠিক!", feedbackWrong: "তারিখের পূর্বে 'on' বসে।" }
+                        ]
+                    },
+                    {
+                        id: "prep-rule-5",
+                        titleEn: "'AT' for Exact Time & Pinpoints",
+                        titleBn: "'At' বসে নির্দিষ্ট সময় ও ছোট জায়গার আগে",
+                        analogy: "'At' হলো ম্যাপে থাকা একটি ছোট পিনের মতো বা ঘড়ির একটি কাঁটার মতো, যা একদম নির্দিষ্ট একটি জায়গা বা সময়কে বোঝায়।",
+                        ruleEn: "Use 'at' for specific clock times and small pinpointed locations (like a bus stop).",
+                        ruleBn: "ঘড়ির নির্দিষ্ট সময় এবং ছোট স্থান বা বিন্দু (bus stop, door) বোঝাতে 'at' বসে।",
+                        examples: [
+                            { en: "Aayat goes to sleep at 10:00 PM.", bn: "আয়াত রাত ১০টায় ঘুমাতে যায়।" },
+                            { en: "Someone is standing at the door.", bn: "কেউ দরজায় দাঁড়িয়ে আছে।" }
+                        ],
+                        questions: [
+                            { id: "prep-r5-q1", level: "medium", options: ["in", "on", "at", "to"], prompt: "Our morning assembly starts ______ 8:30 AM.", translation: "আমাদের সকালের অ্যাসেম্বলি সকাল ৮:৩০ মিনিটে শুরু হয়।", answer: "at", feedbackCorrect: "সাবাশ! ঘড়ির নির্দিষ্ট সময়ের আগে 'at' বসে।", feedbackWrong: "নির্দিষ্ট সময়ের পূর্বে 'at' ব্যবহার করতে হয়।" },
+                            { id: "prep-r5-q2", level: "medium", options: ["at", "in", "on", "by"], prompt: "Alik is waiting ______ the bus stop.", translation: "আলিক বাস স্টপে অপেক্ষা করছে।", answer: "at", feedbackCorrect: "সঠিক! বাস স্টপ একটি নির্দিষ্ট ছোট পয়েন্ট, তাই 'at' বসেছে।", feedbackWrong: "নির্দিষ্ট ছোট স্থানের পূর্বে 'at' বসে।" }
+                        ],
+                        quiz: [
+                            { id: "prep-r5-qz1", level: "hard", options: ["in", "at", "on", "for"], prompt: "The stray dog is looking at me ______ the gate.", translation: "রাস্তার কুকুরটি গেটের কাছে দাঁড়িয়ে আমার দিকে তাকিয়ে আছে।", answer: "at", feedbackCorrect: "সঠিক!", feedbackWrong: "ভুল হয়েছে।" }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        class ApplicationStateEngine {
+            constructor() {
+                this.storageKey = "english_is_fun_aayat_v5_data";
+                this.user = { name: "", xp: 0, streak: 1, completedModules: [], unlockedBadges: [] };
+                
+                this.currentModule = null;
+                this.currentRuleIndex = 0;
+                this.currentQuestionIndex = 0;
+                this.sessionQuestionsPool = [];
+                this.wrongQuestionsBuffer = [];
+                this.selectedOptionIndex = null;
+                
+                this.totalCorrectInSession = 0;
+                this.totalAttemptedInSession = 0;
+                this.sessionXPAwarded = 0;
+                this.isExamPhase = false;
+            }
+
+            init() {
+                const raw = localStorage.getItem(this.storageKey);
+                if (raw) { try { this.user = JSON.parse(raw); } catch(e) { console.error("Cache reset invoked"); } }
+                this.syncStatsUI();
+                
+                if (this.user.name) { 
+                    this.showDashboard(); 
+                } else { 
+                    this.switchView("screen-auth"); 
+                }
+            }
+
+            login() {
+                const nameInp = document.getElementById("input-username").value.trim();
+                if (!nameInp) { alert("দয়া করে তোমার নামটি আগে লিখে নাও! 😊"); return; }
+                this.user.name = nameInp;
+                this.save();
+                this.showDashboard();
+            }
+
+            save() {
+                localStorage.setItem(this.storageKey, JSON.stringify(this.user));
+                this.syncStatsUI();
+            }
+
+            syncStatsUI() {
+                document.getElementById("stat-username").innerText = this.user.name || "Student";
+                document.getElementById("stat-xp").innerText = `${this.user.xp} XP`;
+                document.getElementById("stat-streak").innerText = this.user.streak;
+            }
+
+            switchView(viewId) {
+                ["screen-auth", "screen-dashboard", "screen-instruction", "screen-practice", "screen-report", "screen-certificate"].forEach(v => {
+                    document.getElementById(v).classList.add("hidden");
+                });
+                document.getElementById(viewId).classList.remove("hidden");
+                
+                if (viewId === "screen-auth" || viewId === "screen-certificate") {
+                    document.getElementById("app-header").classList.add("hidden");
+                } else {
+                    document.getElementById("app-header").classList.remove("hidden");
+                }
+            }
+
+            showDashboard() {
+                this.switchView("screen-dashboard");
+                const grid = document.getElementById("module-container");
+                grid.innerHTML = "";
+                
+                CURRICULUM_DATABASE.forEach(mod => {
+                    const isDone = this.user.completedModules.includes(mod.id);
+                    const card = document.createElement("div");
+                    card.className = `bg-white border-2 ${isDone ? 'border-green-400 bg-green-50/20' : 'border-slate-200'} rounded-2xl p-6 duo-card flex flex-col justify-between`;
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-3xl">${mod.badgeIcon}</span>
+                                ${isDone ? '<span class="bg-green-100 text-green-700 font-black px-2.5 py-0.5 rounded-full text-xs">MASTERED</span>' : '<span class="bg-blue-100 text-blue-700 font-black px-2.5 py-0.5 rounded-full text-xs">READY</span>'}
+                            </div>
+                            <h3 class="text-2xl font-black text-slate-800">${mod.title}</h3>
+                            <p class="text-slate-500 font-bold text-sm mb-4">${mod.subtitle} (${mod.rules.length} Rules)</p>
+                        </div>
+                        <button onclick="app.launchModule('${mod.id}')" class="w-full py-3.5 ${isDone ? 'bg-slate-200 text-slate-700' : 'bg-blue-500 text-white'} font-extrabold text-lg rounded-xl transition-transform active:scale-[0.98]">
+                            ${isDone ? 'আবার খেলো (Review)' : 'মডিউল শুরু করো'}
+                        </button>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                const bBox = document.getElementById("badge-container");
+                bBox.innerHTML = "";
+                if (this.user.unlockedBadges.length === 0) {
+                    bBox.innerHTML = `<p class="text-slate-400 italic text-sm font-medium">কোনো মেডেল আনলক হয়নি। পড়া শুরু করলেই মেডেল চলে আসবে!</p>`;
+                } else {
+                    this.user.unlockedBadges.forEach(b => {
+                        const targetItem = CURRICULUM_DATABASE.find(m => m.badgeName === b);
+                        const icon = targetItem ? targetItem.badgeIcon : "🏅";
+                        bBox.innerHTML += `<div class="bg-yellow-100 border-2 border-yellow-300 text-yellow-800 font-black px-4 py-2 rounded-xl text-sm flex items-center gap-1.5 shadow-sm"><span>${icon}</span> ${b}</div>`;
+                    });
+                }
+            }
+
+            launchModule(moduleId) {
+                const targetMod = CURRICULUM_DATABASE.find(m => m.id === moduleId);
+                if (!targetMod) return;
+                
+                this.currentModule = targetMod;
+                this.currentRuleIndex = 0;
+                this.totalCorrectInSession = 0;
+                this.totalAttemptedInSession = 0;
+                this.sessionXPAwarded = 0;
+                this.isExamPhase = false;
+                this.wrongQuestionsBuffer = [];
+                
+                this.renderInstructionPhase();
+            }
+
+            renderInstructionPhase() {
+                this.switchView("screen-instruction");
+                const currentRule = this.currentModule.rules[this.currentRuleIndex];
+                
+                document.getElementById("ins-badge-topic").innerText = `Module Rule ${this.currentRuleIndex + 1}/${this.currentModule.rules.length}`;
+                document.getElementById("ins-title-en").innerText = currentRule.titleEn;
+                document.getElementById("ins-title-bn").innerText = currentRule.titleBn;
+                document.getElementById("ins-analogy").innerText = currentRule.analogy;
+                document.getElementById("ins-rule-en").innerText = currentRule.ruleEn;
+                document.getElementById("ins-rule-bn").innerText = currentRule.ruleBn;
+                
+                const pct = ((this.currentRuleIndex) / this.currentModule.rules.length) * 100;
+                document.getElementById("instruction-progress").style.width = `${pct || 5}%`;
+                document.getElementById("instruction-step-count").innerText = `Rule ${this.currentRuleIndex + 1}/${this.currentModule.rules.length}`;
+                
+                const exList = document.getElementById("ins-examples-list");
+                exList.innerHTML = "";
+                currentRule.examples.forEach(ex => {
+                    const block = document.createElement("div");
+                    block.className = "bg-slate-50 p-4 rounded-xl border border-slate-200 text-left";
+                    block.innerHTML = `
+                        <div class="font-extrabold text-blue-600 text-lg flex items-center gap-1.5">🇬🇧 <span>${ex.en}</span></div>
+                        <div class="font-bold text-slate-700 text-sm mt-1">🇧🇩 <span>${ex.bn}</span></div>
+                    `;
+                    exList.appendChild(block);
+                });
+            }
+
+            startPracticePhase() {
+                this.switchView("screen-practice");
+                const currentRule = this.currentModule.rules[this.currentRuleIndex];
+                
+                this.sessionQuestionsPool = JSON.parse(JSON.stringify(currentRule.questions));
+                this.currentQuestionIndex = 0;
+                document.getElementById("practice-prompt-label").innerText = "Choose the correct option:";
+                this.renderCurrentQuestion();
+            }
+
+            renderCurrentQuestion() {
+                this.selectedOptionIndex = null;
+                
+                if (this.currentQuestionIndex >= this.sessionQuestionsPool.length) {
+                    if (this.wrongQuestionsBuffer.length > 0) {
+                        this.sessionQuestionsPool = JSON.parse(JSON.stringify(this.wrongQuestionsBuffer));
+                        this.wrongQuestionsBuffer = [];
+                        this.currentQuestionIndex = 0;
+                        alert("ভুল হওয়া প্রশ্নগুলো চলো আবার প্র্যাকটিস করে ঠিক করে নিই! 🎯");
+                    } else {
+                        this.currentRuleIndex++;
+                        if (this.currentRuleIndex < this.currentModule.rules.length) {
+                            this.renderInstructionPhase();
+                        } else if (!this.isExamPhase) {
+                            this.initiateModuleFinalExam();
+                        } else {
+                            this.terminateModuleSession();
+                        }
+                        return;
+                    }
+                }
+
+                const activeQuestion = this.sessionQuestionsPool[this.currentQuestionIndex];
+                
+                document.getElementById("practice-difficulty").innerText = this.isExamPhase ? "GRADUATION QUIZ" : `Level: ${activeQuestion.level.toUpperCase()}`;
+                document.getElementById("prac-question-text").innerText = activeQuestion.prompt;
+                document.getElementById("prac-question-translation").innerText = activeQuestion.translation;
+                
+                const currentPoolTotal = this.sessionQuestionsPool.length;
+                const progressPct = (this.currentQuestionIndex / currentPoolTotal) * 100;
+                document.getElementById("practice-progress").style.width = `${progressPct || 4}%`;
+
+                const grid = document.getElementById("prac-options-grid");
+                grid.innerHTML = "";
+                activeQuestion.options.forEach((opt, idx) => {
+                    const btn = document.createElement("button");
+                    btn.id = `opt-node-${idx}`;
+                    btn.onclick = () => this.selectOption(idx);
+                    btn.className = "w-full text-left px-5 py-4 bg-white border-2 border-slate-200 rounded-xl font-bold text-lg duo-card flex items-center justify-between transition-all";
+                    btn.innerHTML = `
+                        <span class="flex items-center"><span class="bg-slate-100 rounded px-2.5 py-0.5 text-xs font-black mr-3 border text-slate-500">${idx + 1}</span> <span class="text-slate-800">${opt}</span></span>
+                        <div class="w-6 h-6 border-2 rounded-full flex-shrink-0" id="opt-indicator-${idx}"></div>
+                    `;
+                    grid.appendChild(btn);
+                });
+
+                this.resetEvaluationDrawer();
+            }
+
+            selectOption(idx) {
+                if (document.getElementById("btn-eval-action").dataset.evaluated === "true") return;
+                
+                if (this.selectedOptionIndex !== null) {
+                    document.getElementById(`opt-node-${this.selectedOptionIndex}`).className = "w-full text-left px-5 py-4 bg-white border-2 border-slate-200 rounded-xl font-bold text-lg duo-card flex items-center justify-between";
+                    document.getElementById(`opt-indicator-${this.selectedOptionIndex}`).className = "w-6 h-6 border-2 rounded-full flex-shrink-0";
+                    document.getElementById(`opt-indicator-${this.selectedOptionIndex}`).innerHTML = "";
+                }
+                
+                this.selectedOptionIndex = idx;
+                document.getElementById(`opt-node-${idx}`).className = "w-full text-left px-5 py-4 bg-blue-50 border-2 border-blue-400 rounded-xl font-bold text-lg duo-card flex items-center justify-between shadow-sm";
+                
+                const ind = document.getElementById(`opt-indicator-${idx}`);
+                ind.className = "w-6 h-6 bg-blue-500 border-2 border-blue-500 rounded-full flex items-center justify-center text-xs text-white flex-shrink-0";
+                ind.innerHTML = "✓";
+                
+                const actionBtn = document.getElementById("btn-eval-action");
+                actionBtn.className = "w-full px-8 py-4 bg-green-500 text-white font-extrabold text-lg rounded-2xl duo-btn-primary transition-transform active:scale-[0.98]";
+                actionBtn.disabled = false;
+            }
+
+            resetEvaluationDrawer() {
+                document.getElementById("footer-evalator").className = "fixed bottom-0 left-0 right-0 bg-white border-t-2 border-slate-200 py-4 px-4 z-50 shadow-lg";
+                document.getElementById("eval-feedback-text").className = "hidden flex-1 text-left w-full";
+                
+                const actionBtn = document.getElementById("btn-eval-action");
+                actionBtn.innerText = "Check Answer";
+                actionBtn.className = "w-full px-8 py-4 bg-slate-200 text-slate-400 font-extrabold text-lg rounded-2xl cursor-not-allowed";
+                actionBtn.disabled = true;
+                actionBtn.dataset.evaluated = "false";
+                actionBtn.onclick = () => this.evaluateSelection();
+            }
+
+            evaluateSelection() {
+                const activeQuestion = this.sessionQuestionsPool[this.currentQuestionIndex];
+                const selectedText = activeQuestion.options[this.selectedOptionIndex];
+                const isCorrect = (selectedText === activeQuestion.answer);
+                
+                this.totalAttemptedInSession++;
+                const actionBtn = document.getElementById("btn-eval-action");
+                actionBtn.dataset.evaluated = "true";
+                
+                const feedbackText = document.getElementById("eval-feedback-text");
+                feedbackText.classList.remove("hidden");
+                
+                if (isCorrect) {
+                    this.totalCorrectInSession++;
+                    this.sessionXPAwarded += 10;
+                    this.user.xp += 10;
+                    
+                    document.getElementById("footer-evalator").className = "fixed bottom-0 left-0 right-0 bg-green-100 border-t-2 border-green-300 py-4 px-4 z-50 shadow-lg";
+                    feedbackText.innerHTML = `
+                        <div class="text-green-800 font-black text-xl flex items-center gap-1.5">🎉 সঠিক উত্তর! (Excellent Job!)</div>
+                        <div class="text-green-700 text-xs md:text-sm font-bold mt-0.5">${activeQuestion.feedbackCorrect || "দারুণ হয়েছে!"}</div>
+                    `;
+                } else {
+                    this.wrongQuestionsBuffer.push(activeQuestion);
+                    document.getElementById("footer-evalator").className = "fixed bottom-0 left-0 right-0 bg-red-100 border-t-2 border-red-300 py-4 px-4 z-50 shadow-lg";
+                    feedbackText.innerHTML = `
+                        <div class="text-red-800 font-black text-xl flex items-center gap-1.5">✕ একটু ভুল হয়েছে!</div>
+                        <div class="text-red-700 text-xs md:text-sm font-bold mt-0.5">${activeQuestion.feedbackWrong || "আবার চেষ্টা করো!"}</div>
+                    `;
+                }
+                
+                actionBtn.innerText = "Continue";
+                actionBtn.className = "w-full px-8 py-4 bg-slate-800 text-white font-extrabold text-lg rounded-2xl shadow";
+                actionBtn.onclick = () => {
+                    this.currentQuestionIndex++;
+                    this.renderCurrentQuestion();
+                };
+                
+                this.save();
+            }
+
+            initiateModuleFinalExam() {
+                this.isExamPhase = true;
+                document.getElementById("practice-prompt-label").innerText = "🏆 FINAL MODULE GRADUATION EXAM:";
+                alert("অভিনন্দন! তুমি সব নিয়ম শিখে ফেলেছ। চলো এবার একটি সমাপনী কুইজ (Final Quiz) দিয়ে মেডেলটি জিতে নিই! 🎓");
+                
+                let combinedQuiz = [];
+                this.currentModule.rules.forEach(r => {
+                    if (r.quiz) {
+                        combinedQuiz = combinedQuiz.concat(r.quiz);
+                    }
+                });
+                
+                this.sessionQuestionsPool = combinedQuiz;
+                this.currentQuestionIndex = 0;
+                this.wrongQuestionsBuffer = []; 
+                this.renderCurrentQuestion();
+            }
+
+            terminateModuleSession() {
+                this.switchView("screen-report");
+                const finalAccuracy = Math.round((this.totalCorrectInSession / this.totalAttemptedInSession) * 100) || 0;
+                
+                if (finalAccuracy >= 60) {
+                    this.user.streak += 1;
+                    if (!this.user.unlockedBadges.includes(this.currentModule.badgeName)) {
+                        this.user.unlockedBadges.push(this.currentModule.badgeName);
+                    }
+                    if (!this.user.completedModules.includes(this.currentModule.id)) {
+                        this.user.completedModules.push(this.currentModule.id);
+                    }
+                    
+                    document.getElementById("report-title").innerText = "গ্র্যাজুয়েশন সম্পন্ন! 🎉";
+                    document.getElementById("report-subtitle").innerText = `অসাধারণ দক্ষতা! তুমি সফলভাবে ${this.currentModule.title} মডিউল পাস করেছ।`;
+                    document.getElementById("report-badge-award-card").classList.remove("hidden");
+                    document.getElementById("report-badge-title").innerText = `${this.currentModule.badgeName} Unlocked`;
+                    document.getElementById("report-cert-block").classList.remove("hidden");
+                } else {
+                    document.getElementById("report-title").innerText = "আবার চেষ্টা করো! 💪";
+                    document.getElementById("report-subtitle").innerText = "তুমি মডিউলটি শেষ করেছ কিন্তু পাস করার জন্য ৬০% মার্কস প্রয়োজন। চলো আবার খেলি!";
+                    document.getElementById("report-badge-award-card").classList.add("hidden");
+                    document.getElementById("report-cert-block").classList.add("hidden");
+                }
+
+                document.getElementById("report-xp").innerText = `+${this.sessionXPAwarded} XP`;
+                document.getElementById("report-accuracy").innerText = `${finalAccuracy}%`;
+                this.save();
+            }
+
+            showCertificateScreen() {
+                this.switchView("screen-certificate");
+                const finalAccuracy = Math.round((this.totalCorrectInSession / this.totalAttemptedInSession) * 100) || 0;
+                
+                document.getElementById("cert-render-name").innerText = this.user.name;
+                document.getElementById("cert-render-module").innerText = this.currentModule.title;
+                document.getElementById("cert-render-score").innerText = `${finalAccuracy}%`;
+                document.getElementById("cert-render-date").innerText = new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' }) + " খ্রিষ্টাব্দ";
+            }
+
+            confirmExit() {
+                if (confirm("তুমি কি নিশ্চিতভাবে ড্যাশবোর্ডে ফিরে যেতে চাও? বর্তমান খেলার সমস্ত প্রগ্রেস হারিয়ে যাবে!")) {
+                    this.showDashboard();
+                }
+            }
+        }
+
+        const app = new ApplicationStateEngine();
+        window.onload = () => app.init();
+    </script>
+</body></html>
